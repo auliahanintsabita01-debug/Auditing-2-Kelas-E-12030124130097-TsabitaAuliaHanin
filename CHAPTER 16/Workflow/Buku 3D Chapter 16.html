@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Living Book 3D: Audit Siklus Piutang Usaha (Arens Ch. 16)</title>
+  <style>
+    :root {
+      --bg-desk: #0f172a;
+      --paper-base: #fdfbf7;
+      --paper-shadow: rgba(0, 0, 0, 0.45);
+      --ink-primary: #1e293b;
+      --ink-muted: #64748b;
+      --border-page: #e2e8f0;
+      --accent-cyan: #0284c7;
+      --accent-emerald: #059669;
+      --accent-rose: #e11d48;
+      --accent-amber: #d97706;
+      --font-serif: "Georgia", "Cambria", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-desk);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    /* Bilah Navigasi Atas */
+    .top-bar {
+      width: 100%;
+      max-width: 1360px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 8px 16px;
+      background: rgba(30, 41, 59, 0.8);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      color: #f8fafc;
+      font-size: 0.85rem;
+      font-family: var(--font-mono);
+    }
+    .top-bar .title { font-weight: 700; color: #38bdf8; display: flex; align-items: center; gap: 8px; }
+    .btn-lecture {
+      background: #0284c7; color: #fff; border: none; padding: 6px 14px;
+      border-radius: 6px; cursor: pointer; font-weight: 600; font-family: var(--font-mono);
+    }
+    .btn-lecture:hover { background: #0369a1; }
+
+    /* Struktur Buku Fisik Terbuka */
+    .book-container {
+      width: 100%;
+      max-width: 1360px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--paper-base);
+      border-radius: 14px;
+      box-shadow: 0 25px 50px -12px var(--paper-shadow), inset 0 0 100px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      position: relative;
+    }
+    .book-spine {
+      position: absolute;
+      left: 50%; top: 0; bottom: 0; width: 28px;
+      transform: translateX(-50%);
+      background: linear-gradient(to right, rgba(0,0,0,0.15), rgba(0,0,0,0.02) 40%, rgba(0,0,0,0.02) 60%, rgba(0,0,0,0.15));
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    /* Halaman Buku */
+    .page {
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: relative;
+    }
+    .page-left { border-right: 1px solid var(--border-page); }
+    .page-header {
+      border-bottom: 2px solid var(--ink-primary);
+      padding-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .page-header h2 { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 800; color: #0f172a; }
+    .page-header .page-num { font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink-muted); }
+
+    /* Kotak Kasus Dilema Lapangan */
+    .case-card {
+      background: #f1f5f9;
+      border-left: 4px solid var(--accent-cyan);
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+    .case-card strong { color: #0369a1; }
+
+    /* Kartu Tebak lalu Buktikan (Interactive Flap) */
+    .predict-card {
+      background: #fff;
+      border: 1px dashed var(--accent-amber);
+      border-radius: 8px;
+      padding: 14px;
+      position: relative;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+    .predict-badge {
+      display: inline-block;
+      background: var(--accent-amber);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      margin-bottom: 6px;
+    }
+    .predict-q { font-size: 0.825rem; font-weight: 600; margin-bottom: 8px; }
+    .predict-options { display: flex; flex-direction: column; gap: 6px; }
+    .predict-btn {
+      text-align: left; background: #fafafa; border: 1px solid #e2e8f0;
+      padding: 6px 10px; border-radius: 6px; font-size: 0.775rem; cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .predict-btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .flap-content {
+      display: none;
+      margin-top: 10px;
+      padding: 10px;
+      background: #ecfdf5;
+      border-left: 3px solid var(--accent-emerald);
+      border-radius: 4px;
+      font-size: 0.775rem;
+      color: #065f46;
+    }
+
+    /* Telemetri Model Risiko Audit (ARM) */
+    .telemetry-arm {
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 14px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .telemetry-row { display: flex; justify-content: space-between; align-items: center; }
+    .val-pdr { font-size: 1.1rem; font-weight: 800; color: #38bdf8; }
+
+    /* Halaman Kanan: Viewport Visualisasi & Pengendali */
+    .engine-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .viewport-3d-box {
+      width: 100%;
+      height: 250px;
+      background: #090d16;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+    }
+    #canvas3d { width: 100%; height: 100%; display: block; }
+    .viewport-overlay {
+      position: absolute;
+      top: 8px; left: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: #94a3b8;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 3px 8px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    /* Panel Penggeser Variabel ARM */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    .ctrl-item { display: flex; flex-direction: column; gap: 4px; }
+    .ctrl-label {
+      font-size: 0.7rem; font-family: var(--font-mono); font-weight: 700; color: var(--ink-muted);
+      display: flex; justify-content: space-between;
+    }
+    .slider { width: 100%; cursor: pointer; accent-color: var(--accent-cyan); }
+
+    /* Evidence-Planning Worksheet (Adaptasi Arens Ch. 16) */
+    .worksheet-card {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px;
+      overflow-x: auto;
+    }
+    .worksheet-title {
+      font-size: 0.75rem; font-family: var(--font-mono); font-weight: 700;
+      color: #0f172a; margin-bottom: 6px; display: flex; justify-content: space-between;
+    }
+    .ws-table {
+      width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.65rem;
+    }
+    .ws-table th, .ws-table td {
+      border: 1px solid #e2e8f0; padding: 4px 6px; text-align: center;
+    }
+    .ws-table th { background: #f1f5f9; color: #334155; font-weight: 700; }
+    .badge-status {
+      display: inline-block; padding: 2px 5px; border-radius: 4px; font-weight: 700;
+    }
+    .badge-low { background: #dcfce7; color: #15803d; }
+    .badge-med { background: #fef3c7; color: #b45309; }
+    .badge-high { background: #ffe4e6; color: #be123c; }
+
+    /* Catatan Kaki Lembar Buku */
+    .page-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-page);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Bilah Atas Kontrol Dosen -->
+  <div class="top-bar">
+    <div class="title">
+      <span>📖 THE LIVING BOOK: AUDITING 3D SIMULATOR</span>
+    </div>
+    <div>REF: ALVIN A. ARENS (18TH ED.) CHAPTER 16 • SA 315, 330, 500, 505, 540</div>
+    <button class="btn-lecture" onclick="resetToClientCase()">Reset Skenario Klien</button>
+  </div>
+
+  <!-- Buku Fisik Terbuka Dua Halaman -->
+  <div class="book-container">
+    <div class="book-spine"></div>
+
+    <!-- HALAMAN KIRI: Narasi, Kasus Riil, & Kognisi -->
+    <div class="page page-left">
+      <div class="page-header">
+        <h2>Bab 16: Pengujian Saldo Piutang Usaha</h2>
+        <span class="page-num">Hal. 569 - 592</span>
+      </div>
+
+      <!-- Dilema Kasus Riil Klien -->
+      <div class="case-card">
+        <strong>Studi Kasus Lapangan: PT Medika Nusantara Farma Tbk (2023)</strong><br>
+        Pada pemeriksaan siklus penjualan, tim audit mengidentifikasi penjualan prematur pihak berelasi sebesar Rp 1,45 Miliar (FOB Destination kirim 3 Jan 2024), faktur fiktif Rp 520 Juta tanpa surat jalan, dan unbilled shipment Rp 310 Juta. Akumulasi salah saji faktual mencapai <strong>Rp 2,22 Miliar</strong>, melampaui Planning Materiality (Rp 1,5 Miliar).
+      </div>
+
+      <!-- Kartu "Tebak lalu Buktikan" (Interactive Flap) -->
+      <div class="predict-card">
+        <span class="predict-badge">PREDICT THEN REVEAL</span>
+        <div class="predict-q">
+          Jika Pengendalian Internal Penjualan & Otorisasi Kredit dinilai memiliki defisiensi signifikan (Control Risk / CR = 90%), bagaimana pengaruh matematisnya terhadap Risiko Deteksi (PDR) dan volume Konfirmasi Piutang (TDB)?
+        </div>
+        <div class="predict-options" id="predict-opts">
+          <button class="predict-btn" onclick="revealFlap('A')">A. PDR meningkat, auditor mengurangi sampel konfirmasi eksternal.</button>
+          <button class="predict-btn" onclick="revealFlap('B')">B. PDR turun drastis, auditor wajib memperluas konfirmasi positif & cutoff test 100%.</button>
+          <button class="predict-btn" onclick="revealFlap('C')">C. PDR tidak terpengaruh karena konfirmasi hanya menguji saldo akhir kas.</button>
+        </div>
+        <div class="flap-content" id="flap-solution">
+          <strong>Analisis Ilmiah Standar Audit (Arens Ch. 16 / SA 330):</strong><br>
+          Pilihan B Tepat! Sesuai Model Risiko Audit, ketika CR tinggi (90%) dan Inherent Risk tinggi (80%), maka PDR ditekan hingga level sangat rendah (~6,9%). Akibatnya, auditor tidak dapat mempercayai pembukuan internal dan wajib memperluas Pengujian Rinci Saldo (Tests of Details of Balances / TDB) hingga 100% pada transaksi berisiko.
+        </div>
+      </div>
+
+      <!-- Telemetri Formula ARM Waktu Nyata -->
+      <div class="telemetry-arm">
+        <div class="telemetry-row">
+          <span>Formula Audit Risk Model:</span>
+          <span>PDR = AAR / (IR × CR)</span>
+        </div>
+        <div class="telemetry-row">
+          <span>Planned Detection Risk (PDR):</span>
+          <span class="val-pdr" id="txt-pdr">6.94%</span>
+        </div>
+        <div class="telemetry-row">
+          <span>Status Planned Audit Evidence (TDB):</span>
+          <span id="txt-evidence" style="color: #f43f5e; font-weight: 700;">MAKSIMAL / TINGGI</span>
+        </div>
+      </div>
+
+      <div class="page-footer">
+        <span>KAP Tan, Soebianto & Rekan</span>
+        <span>Kertas Kerja Ref: WP A-10 / B-30</span>
+      </div>
+    </div>
+
+    <!-- HALAMAN KANAN: Viewport 3D & Worksheet Reaktif -->
+    <div class="page page-right">
+      <div class="page-header">
+        <h2>Simulasi Mesin Hidrolik ARM & Worksheet</h2>
+        <span class="page-num">Arens Figure 16-1 & 16-7</span>
+      </div>
+
+      <div class="engine-section">
+        <!-- Viewport 3D Canvas (Living Pop-up Rig) -->
+        <div class="viewport-3d-box">
+          <div class="viewport-overlay">3D POP-UP RIG: HYDRAULIC AUDIT ENGINE (60 FPS)</div>
+          <canvas id="canvas3d"></canvas>
+        </div>
+
+        <!-- Pengendali Slider Variabel ARM -->
+        <div class="controls-grid">
+          <div class="ctrl-item">
+            <div class="ctrl-label"><span>AAR</span><span id="lbl-aar">5%</span></div>
+            <input type="range" class="slider" id="sld-aar" min="1" max="10" value="5" oninput="updateARM()">
+          </div>
+          <div class="ctrl-item">
+            <div class="ctrl-label"><span>IR</span><span id="lbl-ir">80%</span></div>
+            <input type="range" class="slider" id="sld-ir" min="20" max="100" value="80" oninput="updateARM()">
+          </div>
+          <div class="ctrl-item">
+            <div class="ctrl-label"><span>CR</span><span id="lbl-cr">90%</span></div>
+            <input type="range" class="slider" id="sld-cr" min="20" max="100" value="90" oninput="updateARM()">
+          </div>
+        </div>
+
+        <!-- Evidence-Planning Worksheet Dinamis (Arens Gambar 16-7) -->
+        <div class="worksheet-card">
+          <div class="worksheet-title">
+            <span>EVIDENCE-PLANNING WORKSHEET: ACCOUNTS RECEIVABLE</span>
+            <span id="ws-client-status" style="color: var(--accent-rose);">DEFISIENSI TERDETEKSI</span>
+          </div>
+          <table class="ws-table">
+            <thead>
+              <tr>
+                <th>Faktor Model & Bukti</th>
+                <th>Eksistensi</th>
+                <th>Kelengkapan</th>
+                <th>Akurasi</th>
+                <th>Pisah Batas</th>
+                <th>Nilai Realisasi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Inherent Risk (IR)</td>
+                <td><span class="badge-status badge-high">Tinggi</span></td>
+                <td><span class="badge-status badge-med">Sedang</span></td>
+                <td><span class="badge-status badge-high">Tinggi</span></td>
+                <td><span class="badge-status badge-high">Tinggi</span></td>
+                <td><span class="badge-status badge-high">Tinggi</span></td>
+              </tr>
+              <tr>
+                <td>Control Risk (CR)</td>
+                <td id="td-cr-ex"><span class="badge-status badge-high">Tinggi</span></td>
+                <td id="td-cr-comp"><span class="badge-status badge-high">Tinggi</span></td>
+                <td id="td-cr-acc"><span class="badge-status badge-high">Tinggi</span></td>
+                <td id="td-cr-cut"><span class="badge-status badge-high">Tinggi</span></td>
+                <td id="td-cr-val"><span class="badge-status badge-high">Tinggi</span></td>
+              </tr>
+              <tr>
+                <td><strong>Planned PDR</strong></td>
+                <td id="td-pdr-ex"><strong>Low</strong></td>
+                <td id="td-pdr-comp"><strong>Low</strong></td>
+                <td id="td-pdr-acc"><strong>Low</strong></td>
+                <td id="td-pdr-cut"><strong>Low</strong></td>
+                <td id="td-pdr-val"><strong>Low</strong></td>
+              </tr>
+              <tr style="background: #fff1f2;">
+                <td><strong>Bukti TDB Diperlukan</strong></td>
+                <td id="td-ev-ex"><span class="badge-status badge-high">Maksimal</span></td>
+                <td id="td-ev-comp"><span class="badge-status badge-high">Maksimal</span></td>
+                <td id="td-ev-acc"><span class="badge-status badge-high">Maksimal</span></td>
+                <td id="td-ev-cut"><span class="badge-status badge-high">Maksimal</span></td>
+                <td id="td-ev-val"><span class="badge-status badge-high">Maksimal</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="page-footer">
+        <span>Matriks ECL PSAK 71 & Pisah Batas PSAK 72</span>
+        <span>Halaman 590</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // State Pengendali Simulasi
+    let state = {
+      aar: 0.05,
+      ir: 0.80,
+      cr: 0.90,
+      pdr: 0.0694,
+      evidenceVolume: 0.95
+    };
+
+    function updateARM() {
+      state.aar = parseFloat(document.getElementById('sld-aar').value) / 100;
+      state.ir = parseFloat(document.getElementById('sld-ir').value) / 100;
+      state.cr = parseFloat(document.getElementById('sld-cr').value) / 100;
+
+      document.getElementById('lbl-aar').textContent = Math.round(state.aar * 100) + '%';
+      document.getElementById('lbl-ir').textContent = Math.round(state.ir * 100) + '%';
+      document.getElementById('lbl-cr').textContent = Math.round(state.cr * 100) + '%';
+
+      // Komputasi PDR = AAR / (IR * CR)
+      state.pdr = state.aar / (state.ir * state.cr);
+      if (state.pdr > 1.0) state.pdr = 1.0;
+
+      // Bukti audit berbanding terbalik dengan PDR
+      state.evidenceVolume = Math.min(1.0, (1 - state.pdr) + 0.1);
+
+      document.getElementById('txt-pdr').textContent = (state.pdr * 100).toFixed(2) + '%';
+
+      const evLabel = document.getElementById('txt-evidence');
+      const wsStatus = document.getElementById('ws-client-status');
+
+      if (state.pdr <= 0.10) {
+        evLabel.textContent = "MAKSIMAL / TINGGI (100% SUBSTANTIF)";
+        evLabel.style.color = "var(--accent-rose)";
+        wsStatus.textContent = "DEFISIENSI SIGNIFIKAN / TDB EKSTENSIF";
+        wsStatus.style.color = "var(--accent-rose)";
+        updateWorksheetBadges('high');
+      } else if (state.pdr <= 0.30) {
+        evLabel.textContent = "MODERAT / STANDAR";
+        evLabel.style.color = "var(--accent-amber)";
+        wsStatus.textContent = "PENGUJIAN MODERAT";
+        wsStatus.style.color = "var(--accent-amber)";
+        updateWorksheetBadges('med');
+      } else {
+        evLabel.textContent = "MINIMAL (RELIANCE ON CONTROLS)";
+        evLabel.style.color = "var(--accent-emerald)";
+        wsStatus.textContent = "KONTROL EFEKTIF / BUKTI MINIMAL";
+        wsStatus.style.color = "var(--accent-emerald)";
+        updateWorksheetBadges('low');
+      }
+    }
+
+    function updateWorksheetBadges(level) {
+      const targets = ['td-ev-ex', 'td-ev-comp', 'td-ev-acc', 'td-ev-cut', 'td-ev-val'];
+      const pdrTargets = ['td-pdr-ex', 'td-pdr-comp', 'td-pdr-acc', 'td-pdr-cut', 'td-pdr-val'];
+
+      targets.forEach(id => {
+        const el = document.getElementById(id);
+        if (level === 'high') {
+          el.innerHTML = `<span class="badge-status badge-high">Maksimal</span>`;
+        } else if (level === 'med') {
+          el.innerHTML = `<span class="badge-status badge-med">Sedang</span>`;
+        } else {
+          el.innerHTML = `<span class="badge-status badge-low">Rendah</span>`;
+        }
+      });
+
+      pdrTargets.forEach(id => {
+        const el = document.getElementById(id);
+        el.textContent = level === 'high' ? 'Low' : (level === 'med' ? 'Medium' : 'High');
+      });
+    }
+
+    function revealFlap(choice) {
+      document.getElementById('flap-solution').style.display = 'block';
+    }
+
+    function resetToClientCase() {
+      document.getElementById('sld-aar').value = 5;
+      document.getElementById('sld-ir').value = 80;
+      document.getElementById('sld-cr').value = 90;
+      updateARM();
+      document.getElementById('flap-solution').style.display = 'none';
+    }
+
+    // Mesin Visualisasi 3D Pop-Up Ringan (Canvas Isometric Rig)
+    const canvas = document.getElementById('canvas3d');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    let angle = 0;
+    function render3DScene() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2 + 30;
+
+      angle += 0.015;
+
+      // Gambar Basis Meja Isometric
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 50, 180, 45, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Posisi 3 Piston Risiko (AAR, IR, CR)
+      const pistons = [
+        { name: 'AAR', val: state.aar, x: cx - 100, color: '#38bdf8' },
+        { name: 'IR', val: state.ir, x: cx - 35, color: '#f59e0b' },
+        { name: 'CR', val: state.cr, x: cx + 30, color: '#f43f5e' }
+      ];
+
+      pistons.forEach((p, idx) => {
+        const pHeight = 80;
+        const headY = (cy + 20) - (p.val * 60);
+
+        // Batang Piston
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(p.x, cy + 30);
+        ctx.lineTo(p.x, headY);
+        ctx.stroke();
+
+        // Kepala Piston Penekan
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.roundRect(p.x - 18, headY - 12, 36, 12, 3);
+        ctx.fill();
+
+        // Label Nama Piston
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '10px ui-monospace';
+        ctx.fillText(p.name, p.x - 10, cy + 45);
+      });
+
+      // Silinder Kaca Reservoir Akumulasi Bukti Substantif (TDB)
+      const resX = cx + 110;
+      const resY = cy - 40;
+      const resW = 44;
+      const resH = 90;
+
+      // Tabung Kaca Luar
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(resX, resY, resW, resH);
+
+      // Tinggi Fluida Bukti Audit
+      const fluidH = resH * state.evidenceVolume;
+      const fluidColor = state.evidenceVolume > 0.7 ? '#e11d48' : (state.evidenceVolume > 0.4 ? '#d97706' : '#059669');
+
+      ctx.fillStyle = fluidColor;
+      ctx.fillRect(resX + 2, (resY + resH) - fluidH, resW - 4, fluidH - 2);
+
+      // Efek Kilau Kaca
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+      ctx.fillRect(resX + 4, resY + 4, 6, resH - 8);
+
+      // Label Reservoir
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 9px ui-monospace';
+      ctx.fillText('EVIDENCE', resX - 4, resY - 6);
+
+      requestAnimationFrame(render3DScene);
+    }
+
+    updateARM();
+    render3DScene();
+  </script>
+</body>
+</html>

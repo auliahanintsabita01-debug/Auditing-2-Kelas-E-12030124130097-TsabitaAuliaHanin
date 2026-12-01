@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anatomi Interaktif Siklus Audit Penjualan & Piutang Usaha</title>
+  <style>
+    :root {
+      --bg-primary: #0a0e17;
+      --bg-card: #111827;
+      --bg-panel: #1f2937;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+      --accent-amber: #f59e0b;
+      --accent-indigo: #6366f1;
+      --border-color: #374151;
+      --border-glow: rgba(6, 182, 212, 0.3);
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Header & Telemetri Atas */
+    header {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .header-titles h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.025em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-titles p {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+    }
+
+    .badge-client {
+      background: rgba(6, 182, 212, 0.1);
+      color: var(--accent-cyan);
+      border: 1px solid var(--accent-cyan);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }
+
+    /* Grid Layout Utama */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 24px;
+    }
+
+    @media (max-width: 1024px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      position: relative;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-main);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 8px;
+    }
+
+    .card-title span.tag {
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      color: var(--accent-cyan);
+      background: rgba(6, 182, 212, 0.15);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    /* Selector Alur / State Controls */
+    .control-ribbon {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .btn-toggle {
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-toggle:hover {
+      background: #2d3748;
+      color: var(--text-main);
+    }
+
+    .btn-toggle.active {
+      background: var(--accent-cyan);
+      color: #000;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 12px var(--border-glow);
+    }
+
+    .btn-toggle.active-audit {
+      background: var(--accent-rose);
+      color: #fff;
+      border-color: var(--accent-rose);
+      box-shadow: 0 0 12px rgba(244, 63, 94, 0.3);
+    }
+
+    .btn-toggle.active-testing {
+      background: var(--accent-emerald);
+      color: #000;
+      border-color: var(--accent-emerald);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+    }
+
+    /* Diagram Jalur Alur SVG Isometric Rig */
+    .flow-rig-container {
+      background: #0d131f;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+    }
+
+    .flow-nodes {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      margin: 40px 0;
+    }
+
+    .flow-rail {
+      position: absolute;
+      top: 50%;
+      left: 5%;
+      right: 5%;
+      height: 4px;
+      background: var(--border-color);
+      transform: translateY(-50%);
+      z-index: 1;
+    }
+
+    .flow-rail-active {
+      position: absolute;
+      top: 50%;
+      height: 4px;
+      background: var(--accent-cyan);
+      transform: translateY(-50%);
+      z-index: 2;
+      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .node {
+      position: relative;
+      z-index: 3;
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px;
+      width: 170px;
+      text-align: center;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .node:hover, .node.highlight {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 15px var(--border-glow);
+      transform: translateY(-4px);
+    }
+
+    .node.audit-highlight {
+      border-color: var(--accent-rose);
+      box-shadow: 0 0 15px rgba(244, 63, 94, 0.4);
+      transform: translateY(-4px);
+    }
+
+    .node .step-num {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .node .label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .node .sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-family: var(--font-mono);
+    }
+
+    .vector-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      margin-top: 10px;
+      padding: 8px;
+      border-radius: 6px;
+      background: var(--bg-panel);
+    }
+
+    /* Panel Temuan Lapangan & AJE */
+    .findings-container {
+      margin-top: 24px;
+    }
+
+    .findings-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font-mono);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-card);
+      color: var(--accent-cyan);
+      border-color: var(--accent-cyan);
+    }
+
+    .finding-detail-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .finding-detail-box h3 {
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+      color: var(--accent-amber);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .finding-meta {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 12px 0;
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+    }
+
+    .finding-meta div {
+      background: var(--bg-card);
+      padding: 8px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .journal-box {
+      background: #000;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--accent-emerald);
+      margin-top: 12px;
+    }
+
+    /* Sidebar Telemetri Kanan */
+    .telemetry-column {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .meter-block {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .meter-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      margin-bottom: 6px;
+    }
+
+    .meter-val {
+      font-weight: 700;
+      font-size: 1.1rem;
+      font-family: var(--font-mono);
+      color: var(--text-main);
+    }
+
+    .meter-bar {
+      height: 8px;
+      background: #111;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .meter-fill {
+      height: 100%;
+      background: var(--accent-cyan);
+      transition: width 0.4s ease;
+    }
+
+    .meter-fill.danger {
+      background: var(--accent-rose);
+    }
+
+    .lead-schedule-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      margin-top: 12px;
+    }
+
+    .lead-schedule-table th, .lead-schedule-table td {
+      padding: 8px 4px;
+      text-align: right;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .lead-schedule-table th:first-child, .lead-schedule-table td:first-child {
+      text-align: left;
+    }
+
+    .lead-schedule-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      font-weight: 700;
+    }
+
+    .pill-audit {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--accent-emerald);
+      border: 1px solid var(--accent-emerald);
+    }
+
+    /* Socratic Challenge Box */
+    .socratic-card {
+      border-left: 4px solid var(--accent-amber);
+      background: rgba(245, 158, 11, 0.05);
+      padding: 16px;
+      border-radius: 0 8px 8px 0;
+      margin-top: 20px;
+    }
+
+    .socratic-title {
+      font-weight: 700;
+      color: var(--accent-amber);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      font-family: var(--font-mono);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .socratic-body {
+      font-size: 0.825rem;
+      color: var(--text-main);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header Telemetri & Identitas Klien -->
+  <header>
+    <div class="header-titles">
+      <h1>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-cyan);"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+        Anatomi Siklus Audit Penjualan & Piutang Usaha
+      </h1>
+      <p>REF: ARENS CH. 16 • STANDAR AUDIT IAPI (SA 315, 320, 330, 500, 505, 540) • PSAK 71 & 72</p>
+    </div>
+    <div class="badge-client">
+      KLIEN: PT MEDIKA NUSANTARA FARMA TBK | TAHUN BUKU: 2023
+    </div>
+  </header>
+
+  <div class="dashboard-grid">
+    <!-- Kolom Kiri: Simulator Alur & Temuan -->
+    <main style="display: flex; flex-direction: column; gap: 24px;">
+      
+      <!-- Mesin Uji Alur Dokumen -->
+      <section class="card">
+        <div class="card-title">
+          <span>Vektor Dinamika: Akuntansi vs Audit</span>
+          <span class="tag" id="current-mode-tag">MODE: AKUNTANSI MAJU</span>
+        </div>
+
+        <!-- Tombol Pengendali Vektor -->
+        <div class="control-ribbon">
+          <button class="btn-toggle active" id="btn-mode-acct" onclick="setMode('accounting')">
+            ⚙️ Alur Akuntansi Maju (Pencatatan)
+          </button>
+          <button class="btn-toggle" id="btn-mode-audit" onclick="setMode('audit')">
+            🔍 Alur Audit Terbalik (Verifikasi)
+          </button>
+          <button class="btn-toggle" id="btn-vouching" onclick="setMode('vouching')">
+            ⬅️ Vouching (Occurrence / Existence)
+          </button>
+          <button class="btn-toggle" id="btn-tracing" onclick="setMode('tracing')">
+            ➡️ Tracing (Completeness)
+          </button>
+        </div>
+
+        <!-- Diagram Interaktif -->
+        <div class="flow-rig-container">
+          <div class="flow-rail"></div>
+          <div class="flow-rail-active" id="flow-rail-active"></div>
+
+          <div class="flow-nodes">
+            <!-- Node 1: Dokumen Sumber -->
+            <div class="node" id="node-doc" onclick="inspectNode('doc')">
+              <div class="step-num" id="step-doc">TAHAP 01</div>
+              <div class="label">Dokumen Dasar</div>
+              <div class="sub">PO, Surat Jalan (BL)</div>
+            </div>
+
+            <!-- Node 2: Jurnal -->
+            <div class="node" id="node-journal" onclick="inspectNode('journal')">
+              <div class="step-num" id="step-journal">TAHAP 02</div>
+              <div class="label">Jurnal Penjualan</div>
+              <div class="sub">Faktur & Sales Journal</div>
+            </div>
+
+            <!-- Node 3: Buku Pembantu & GL -->
+            <div class="node" id="node-ledger" onclick="inspectNode('ledger')">
+              <div class="step-num" id="step-ledger">TAHAP 03</div>
+              <div class="label">Buku Besar & Sub-Ledger</div>
+              <div class="sub">Kartu Piutang & GL #1120</div>
+            </div>
+
+            <!-- Node 4: Laporan Keuangan -->
+            <div class="node" id="node-fs" onclick="inspectNode('fs')">
+              <div class="step-num" id="step-fs">TAHAP 04</div>
+              <div class="label">Laporan Keuangan</div>
+              <div class="sub">Neraca & Laba Rugi</div>
+            </div>
+          </div>
+
+          <!-- Indikator Dinamika -->
+          <div class="vector-indicator" id="vector-description">
+            <span style="color: var(--accent-cyan);">● ARAH MAJU:</span> Dokumen Transaksi Sah ➔ Penjurnalan ➔ Posting Ledger ➔ Penyajian Laporan Keuangan
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel Temuan Lapangan & Rekonsiliasi AJE -->
+      <section class="card findings-container">
+        <div class="card-title">
+          <span>Bedah Temuan Lapangan & Jurnal Koreksi (AJE)</span>
+          <span class="tag">4 SALAH SAJI MATERIAL</span>
+        </div>
+
+        <div class="findings-tabs">
+          <button class="tab-btn active" onclick="loadFinding(1)">Temuan 1: Cutoff & Pihak Berelasi</button>
+          <button class="tab-btn" onclick="loadFinding(2)">Temuan 2: Pendapatan Fiktif</button>
+          <button class="tab-btn" onclick="loadFinding(3)">Temuan 3: Unbilled Shipment</button>
+          <button class="tab-btn" onclick="loadFinding(4)">Temuan 4: Cadangan ECL PSAK 71</button>
+        </div>
+
+        <div class="finding-detail-box" id="finding-box">
+          <!-- Diisi via JavaScript -->
+        </div>
+
+        <!-- Pertanyaan Pemantik Skeptisisme -->
+        <div class="socratic-card" id="socratic-box">
+          <div class="socratic-title">💡 Skeptisisme Profesional (Tantangan Mahasiswa)</div>
+          <div class="socratic-body" id="socratic-text">
+            Mengapa pengujian substantif atas asersi Completeness (Kelengkapan) tidak dapat dibuktikan hanya dengan mengirimkan surat konfirmasi positif piutang kepada pelanggan?
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Kolom Kanan: Telemetri Materialitas & Lead Schedule -->
+    <aside class="telemetry-column">
+      
+      <!-- Kalibrasi Materialitas SA 320 -->
+      <div class="card">
+        <div class="card-title">
+          <span>Kalibrasi Materialitas</span>
+          <span class="tag">SA 320</span>
+        </div>
+
+        <div class="meter-block" style="margin-bottom: 12px;">
+          <div class="meter-label">
+            <span>PLANNING MATERIALITY (PM - 5% EBT)</span>
+            <span>Rp 1.500.000.000</span>
+          </div>
+          <div class="meter-label">
+            <span>PERFORMANCE MATERIALITY (TE - 50% PM)</span>
+            <span>Rp 750.000.000</span>
+          </div>
+          <div class="meter-label">
+            <span>AMBANG BATAS SEPELE (SUM - 5% TE)</span>
+            <span>Rp 37.500.000</span>
+          </div>
+        </div>
+
+        <div class="meter-block">
+          <div class="meter-label">
+            <span>TOTAL SALAH SAJI FAKTUAL</span>
+            <span style="color: var(--accent-rose); font-weight: 700;">Rp 2.224.100.000</span>
+          </div>
+          <div class="meter-val" style="color: var(--accent-rose); font-size: 1.25rem;">
+            148,3% DARI PM
+          </div>
+          <div class="meter-bar">
+            <div class="meter-fill danger" style="width: 100%;"></div>
+          </div>
+          <p style="font-size: 0.7rem; color: var(--accent-rose); margin-top: 6px; font-family: var(--font-mono);">
+            STATUS: MATERIAL & PERVASIF (AJE Wajib Dibukukan)
+          </p>
+        </div>
+      </div>
+
+      <!-- Lead Schedule WP A-10 Ringkas -->
+      <div class="card">
+        <div class="card-title">
+          <span>Lead Schedule (WP A-10)</span>
+          <span class="tag">AUDITED 2023</span>
+        </div>
+
+        <table class="lead-schedule-table">
+          <thead>
+            <tr>
+              <th>Akun</th>
+              <th>Sebelum Diaudit</th>
+              <th>Saldo Diaudit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Piutang Bruto</td>
+              <td>20,20 M</td>
+              <td style="color: var(--accent-cyan); font-weight: 700;">18,36 M</td>
+            </tr>
+            <tr>
+              <td>Cadangan ECL</td>
+              <td>(1,01 M)</td>
+              <td style="color: var(--accent-rose); font-weight: 700;">(1,26 M)</td>
+            </tr>
+            <tr>
+              <td><strong>Piutang Neto</strong></td>
+              <td><strong>19,19 M</strong></td>
+              <td style="color: var(--accent-emerald); font-weight: 700;"><strong>17,10 M</strong></td>
+            </tr>
+            <tr>
+              <td>Penjualan</td>
+              <td>144,33 M</td>
+              <td>142,67 M</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="margin-top: 14px; padding: 10px; background: var(--bg-panel); border-radius: 6px; font-size: 0.7rem; font-family: var(--font-mono);">
+          <div style="color: var(--accent-emerald); font-weight: 700; margin-bottom: 4px;">OPINI FINAL: UNQUALIFIED</div>
+          <div style="color: var(--text-muted);">Dengan Penekanan Suatu Hal (Emphasis of Matter) Transaksi Pihak Berelasi (CALK No. 24).</div>
+        </div>
+      </div>
+
+    </aside>
+  </div>
+</div>
+
+<script>
+  // Data Temuan Berdasarkan Kertas Kerja & Dokumen Sumber
+  const findingsData = {
+    1: {
+      title: "Temuan 01: Penjualan Prematur & Pelanggaran Pisah Batas Pihak Berelasi",
+      customer: "PT Cahaya Abadi Medika (CUST-999)",
+      ref: "AJE 02 • WP B-30 • SA 315 & PSAK 72",
+      issue: "Penjualan dibukukan per 30 Des 2023 (Faktur INV-23-8804-RP), namun barang dengan syarat FOB Destination baru diterima pembeli pada 03 Jan 2024 (Surat Jalan BL-23-7709). Terjadi pula override limit kredit.",
+      assertion: "Cutoff (Pisah Batas) & Occurrence (Keterjadian)",
+      direction: "Vouching dari Faktur Penjualan ke Surat Jalan Fisik",
+      journal: `Dr. Pendapatan Penjualan Bruto (#4110)   Rp 1.450.000.000\nDr. Utang PPN Keluaran (#2140)           Rp   159.500.000\n    Cr. Piutang Usaha (#1120)                       Rp 1.609.500.000`,
+      socratic: "Mengapa transaksi pihak berelasi yang material memerlukan paragraf Penekanan Suatu Hal (Emphasis of Matter) pada laporan auditor independen meskipun salah saji angkanya telah disesuaikan?"
+    },
+    2: {
+      title: "Temuan 02: Pendapatan Fiktif Akhir Tahun Tanpa Pengiriman",
+      customer: "PT Sumber Sehat Farma (CUST-402)",
+      ref: "AJE 01 • WP B-30 • SA 240 (Fraud Risk)",
+      issue: "Faktur terbit 31 Des 2023 pukul 23:45 WIB senilai Rp 577,2 Juta tanpa bukti Surat Jalan (BL TIDAK ADA). Pelanggan secara resmi membantah transaksi saat dikonfirmasi.",
+      assertion: "Occurrence (Keterjadian) & Existence (Keberadaan)",
+      direction: "Konfirmasi Positif Saldo Piutang & Vouching ke Register Gudang",
+      journal: `Dr. Pendapatan Penjualan Bruto (#4110)   Rp   520.000.000\nDr. Utang PPN Keluaran (#2140)           Rp    57.200.000\n    Cr. Piutang Usaha (#1120)                       Rp   577.200.000`,
+      socratic: "Kelemahan sistemik apa pada sistem penagihan (billing gate) yang memungkinkan faktur tercetak tanpa adanya nomor dokumen pengiriman yang terverifikasi?"
+    },
+    3: {
+      title: "Temuan 03: Pengiriman Riil Akhir Tahun Belum Difakturkan (Unbilled)",
+      customer: "Klinik Utama Husada (CUST-305)",
+      ref: "AJE 03 • WP B-30 • SA 500 & PSAK 72",
+      issue: "Barang 2 unit USG telah diserahkan dan diterima pembeli pada 26 Des 2023 (Surat Jalan BL-23-7703), namun Bagian Penagihan lalai menerbitkan faktur hingga penutupan buku tahun 2023.",
+      assertion: "Completeness (Kelengkapan)",
+      direction: "Tracing dari Register Surat Jalan Bernomor Urut ke Jurnal Penjualan",
+      journal: `Dr. Piutang Usaha (#1120)                 Rp   344.100.000\n    Cr. Pendapatan Penjualan (#4110)                Rp   310.000.000\n    Cr. Utang PPN Keluaran (#2140)                  Rp    34.100.000`,
+      socratic: "Jika auditor hanya mengandalkan sampel dari Jurnal Penjualan, mungkinkah temuan unbilled shipment ini dapat terdeteksi? Jelaskan arah pengujian yang benar!"
+    },
+    4: {
+      title: "Temuan 04: Kekurangan Cadangan Penurunan Nilai Piutang (ECL)",
+      customer: "Koreksi Kolektif Seluruh Portofolio Piutang Usaha",
+      ref: "AJE 04 • WP B-50 • SA 540 & PSAK 71 / IFRS 9",
+      issue: "Klien mencadangkan piutang secara datar Rp 1,01 Miliar tanpa model provisi berorientasi ke depan (forward-looking). Rekalkulasi matriks ECL auditor menetapkan kebutuhan cadangan Rp 1,264 Miliar.",
+      assertion: "Valuation & Allocation (Penilaian / Realizable Value)",
+      direction: "Rekalkulasi Umur Piutang (Aging Schedule) & Pengujian Rasio Tertimbang Kerugian",
+      journal: `Dr. Beban Kerugian Piutang (#6220)       Rp   254.000.000\n    Cr. Cadangan Penurunan Nilai (#1125)            Rp   254.000.000`,
+      socratic: "Bagaimana auditor mengevaluasi objektivitas dan kewajaran asumsi manajemen dalam menentukan persentase kerugian ekspektasian untuk kategori piutang lewat jatuh tempo >90 hari?"
+    }
+  };
+
+  // State Diagram
+  const nodes = {
+    doc: document.getElementById('node-doc'),
+    journal: document.getElementById('node-journal'),
+    ledger: document.getElementById('node-ledger'),
+    fs: document.getElementById('node-fs')
+  };
+
+  const steps = {
+    doc: document.getElementById('step-doc'),
+    journal: document.getElementById('step-journal'),
+    ledger: document.getElementById('step-ledger'),
+    fs: document.getElementById('step-fs')
+  };
+
+  const rail = document.getElementById('flow-rail-active');
+  const tag = document.getElementById('current-mode-tag');
+  const desc = document.getElementById('vector-description');
+
+  function clearStyles() {
+    Object.values(nodes).forEach(n => {
+      n.classList.remove('highlight', 'audit-highlight');
+    });
+    document.querySelectorAll('.btn-toggle').forEach(b => {
+      b.classList.remove('active', 'active-audit', 'active-testing');
+    });
+  }
+
+  function setMode(mode) {
+    clearStyles();
+
+    if (mode === 'accounting') {
+      document.getElementById('btn-mode-acct').classList.add('active');
+      tag.textContent = "MODE: AKUNTANSI MAJU";
+      tag.style.color = "var(--accent-cyan)";
+      
+      steps.doc.textContent = "TAHAP 01";
+      steps.journal.textContent = "TAHAP 02";
+      steps.ledger.textContent = "TAHAP 03";
+      steps.fs.textContent = "TAHAP 04";
+
+      rail.style.left = "5%";
+      rail.style.width = "90%";
+      rail.style.background = "var(--accent-cyan)";
+
+      nodes.doc.classList.add('highlight');
+      nodes.journal.classList.add('highlight');
+      nodes.ledger.classList.add('highlight');
+      nodes.fs.classList.add('highlight');
+
+      desc.innerHTML = `<span style="color: var(--accent-cyan);">● ALUR SINTESIS MAJU:</span> Dokumen Sumber ➔ Jurnal Transaksi ➔ Buku Besar & Pembantu ➔ Laporan Keuangan.`;
+
+    } else if (mode === 'audit') {
+      document.getElementById('btn-mode-audit').classList.add('active-audit');
+      tag.textContent = "MODE: AUDIT TERBALIK";
+      tag.style.color = "var(--accent-rose)";
+
+      steps.fs.textContent = "LANGKAH 01";
+      steps.ledger.textContent = "LANGKAH 02";
+      steps.journal.textContent = "LANGKAH 03";
+      steps.doc.textContent = "LANGKAH 04";
+
+      rail.style.left = "5%";
+      rail.style.width = "90%";
+      rail.style.background = "var(--accent-rose)";
+
+      nodes.fs.classList.add('audit-highlight');
+      nodes.ledger.classList.add('audit-highlight');
+      nodes.journal.classList.add('audit-highlight');
+      nodes.doc.classList.add('audit-highlight');
+
+      desc.innerHTML = `<span style="color: var(--accent-rose);">● ALUR AUDIT TERBALIK:</span> Laporan Keuangan ➔ Lead Schedule/Buku Besar ➔ Jurnal ➔ Dokumen Pendukung Fisik.`;
+
+    } else if (mode === 'vouching') {
+      document.getElementById('btn-vouching').classList.add('active-audit');
+      tag.textContent = "UJI: VOUCHING (OCCURRENCE/EXISTENCE)";
+      tag.style.color = "var(--accent-rose)";
+
+      rail.style.left = "5%";
+      rail.style.width = "65%";
+      rail.style.background = "var(--accent-rose)";
+
+      nodes.journal.classList.add('audit-highlight');
+      nodes.doc.classList.add('audit-highlight');
+
+      desc.innerHTML = `<span style="color: var(--accent-rose);">⬅️ VOUCHING (Mencegah Overstatement):</span> Mengambil sampel dari Jurnal/Buku Besar lalu menelusuri mundur ke Bukti Fisik/Surat Jalan.`;
+
+    } else if (mode === 'tracing') {
+      document.getElementById('btn-tracing').classList.add('active-testing');
+      tag.textContent = "UJI: TRACING (COMPLETENESS)";
+      tag.style.color = "var(--accent-emerald)";
+
+      rail.style.left = "5%";
+      rail.style.width = "40%";
+      rail.style.background = "var(--accent-emerald)";
+
+      nodes.doc.classList.add('highlight');
+      nodes.journal.classList.add('highlight');
+
+      desc.innerHTML = `<span style="color: var(--accent-emerald);">➡️ TRACING (Mencegah Understatement):</span> Mengambil sampel dari Dokumen Sumber bernomor urut lalu menelusuri maju ke Jurnal Penjualan.`;
+    }
+  }
+
+  function loadFinding(id) {
+    const data = findingsData[id];
+    const box = document.getElementById('finding-box');
+    const socBox = document.getElementById('socratic-text');
+
+    document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
+      btn.classList.toggle('active', (idx + 1) === id);
+    });
+
+    box.innerHTML = `
+      <h3>${data.title}</h3>
+      <div style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono); margin-bottom: 8px;">
+        Entitas / Klien: <strong>${data.customer}</strong> | Ref: <strong>${data.ref}</strong>
+      </div>
+      <p style="font-size: 0.825rem; color: var(--text-main); margin-bottom: 12px;">${data.issue}</p>
+      
+      <div class="finding-meta">
+        <div><strong style="color: var(--accent-cyan);">Asersi Manajemen:</strong><br>${data.assertion}</div>
+        <div><strong style="color: var(--accent-emerald);">Arah & Metodologi Uji:</strong><br>${data.direction}</div>
+      </div>
+
+      <div style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--accent-amber); margin-top: 10px;">
+        USULAN JURNAL PENYESUAIAN AUDIT (AJE):
+      </div>
+      <pre class="journal-box">${data.journal}</pre>
+    `;
+
+    socBox.textContent = data.socratic;
+  }
+
+  function inspectNode(nodeKey) {
+    const info = {
+      doc: "DOKUMEN SUMBER: PO Pelanggan, Surat Jalan Gudang (Bill of Lading), Bukti Penerimaan Barang. Titik awal uji TRACING.",
+      journal: "JURNAL PENJUALAN & FAKTUR: Tempat transaksi dicatat secara kronologis. Titik awal uji VOUCHING.",
+      ledger: "BUKU BESAR & SUB-LEDGER: Akun #1120 (Piutang Usaha) dan Buku Pembantu per debitur. Sumber utama Aged Trial Balance.",
+      fs: "LAPORAN KEUANGAN: Angka saldo akhir Neraca & Laba Rugi yang diaudit. Titik awal audit terbalik."
+    };
+    alert(info[nodeKey]);
+  }
+
+  // Inisialisasi awal saat halaman dimuat
+  setMode('accounting');
+  loadFinding(1);
+</script>
+
+</body>
+</html>
